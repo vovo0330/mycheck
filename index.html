@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>아민이 하루 미션</title>
+  <meta name="description" content="ENFP 아민이의 하루 미션 — 영단어 특급 내신템 · 방정리 · 폰 제시간 내려놓기 · 보상 교환권">
+  <meta name="theme-color" content="#FF7A59">
+  <meta name="color-scheme" content="light">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="아민미션">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <header id="app-header"></header>
+    <main id="view-root" aria-live="polite"></main>
+    <nav id="bottom-nav" aria-label="주요 메뉴"></nav>
+  </div>
+
+  <!-- 영단어 단어장 촬영 버튼 (카메라 바로 열기) -->
+  <input type="file" id="vocab-camera-input" accept="image/*" capture="environment" hidden>
+  <input type="file" id="import-file-input" accept="application/json,.json" hidden>
+
+  <div id="modal-root"></div>
+  <div id="toast-root" aria-live="assertive"></div>
+
+  <noscript>
+    <div style="padding:24px;text-align:center;font-family:sans-serif;">이 앱을 쓰려면 자바스크립트를 켜 주세요!</div>
+  </noscript>
+  <script src="app.js"></script>
+</body>
+</html>
