@@ -1,5 +1,5 @@
 /* 마이첵 (mycheck) — Service Worker (app-shell cache-first, sync API network-first) */
-var CACHE_VERSION = 'mycheck-v1';
+var CACHE_VERSION = 'mycheck-v2';
 var APP_SHELL = [
   './',
   './index.html',
@@ -24,6 +24,7 @@ self.addEventListener('install', function (event) {
 self.addEventListener('activate', function (event) {
   event.waitUntil(
     caches.keys().then(function (keys) {
+      // 이전 버전 캐시(mycheck-v1 등)는 모두 삭제하고 새 캐시만 남긴다.
       return Promise.all(keys.map(function (key) {
         if (key !== CACHE_VERSION) return caches.delete(key);
         return null;

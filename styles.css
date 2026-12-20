@@ -165,12 +165,35 @@ a { color: var(--coral-d); }
   transition: transform 0.08s ease;
 }
 .hero-cta:active { transform: scale(0.98); }
+.hero-progress-block { margin-top: 12px; }
+.hero-progress-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.hero-remain {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: #fff; color: #E11D48;
+  border-radius: 999px; padding: 4px 11px;
+  font-size: 12.5px; font-weight: 900; letter-spacing: -0.01em; line-height: 1.25;
+  box-shadow: 0 4px 10px rgba(150, 40, 20, 0.18);
+  white-space: nowrap;
+}
+.hero-remain b { font-weight: 900; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.hero-remain.is-wait { background: #FFF7E0; color: #9A6200; }
+.hero-remain.is-done { background: #E9FBF7; color: #147A70; }
+.hero-progress-track {
+  height: 9px; border-radius: 999px; overflow: hidden; display: flex;
+  background: rgba(255, 255, 255, 0.28);
+  box-shadow: inset 0 1px 2px rgba(120, 50, 10, 0.12);
+}
+.hero-progress-fill { flex: none; height: 100%; background: #fff; transition: width 0.35s ease; }
+.hero-progress-wait {
+  flex: none; height: 100%; transition: width 0.35s ease;
+  background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.78) 0 5px, rgba(255, 255, 255, 0.42) 5px 10px);
+}
 .hero-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
 .hero-dots { display: flex; gap: 6px; align-items: center; }
 .hero-dots .dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(255, 255, 255, 0.35); }
 .hero-dots .dot.done { background: #fff; }
 .hero-dots .dot.now { background: #fff; box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.3); width: 12px; height: 12px; }
-.hero-progress-txt { font-size: 13px; font-weight: 800; opacity: 0.95; }
+.hero-progress-txt { font-size: 12.5px; font-weight: 800; opacity: 0.95; white-space: nowrap; }
 .hero-allgood { font-size: 21px; font-weight: 900; letter-spacing: -0.02em; margin-top: 10px; line-height: 1.3; }
 .hero-sub { font-size: 14px; font-weight: 700; opacity: 0.95; margin-top: 6px; }
 
@@ -186,13 +209,19 @@ a { color: var(--coral-d); }
 .step-chip .s-emoji { font-size: 20px; line-height: 1.1; }
 .step-chip .s-name { font-size: 11.5px; font-weight: 800; color: var(--ink-2); line-height: 1.25; }
 .step-chip .s-state { font-size: 10.5px; font-weight: 800; }
-.step-chip.done { background: var(--mint-soft); border-color: #B9F0E8; }
-.step-chip.done .s-state { color: var(--mint-d); }
-.step-chip.pending { background: var(--amber-soft); border-color: #FFE2A3; }
-.step-chip.pending .s-state { color: #9A6200; }
-.step-chip.todo .s-state, .step-chip.returned .s-state { color: var(--muted); }
-.step-chip.returned { background: var(--rose-soft); border-color: #FFCBDA; }
-.step-chip.returned .s-state { color: #C93A63; }
+.step-chip .s-state {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 1px 8px; border-radius: 999px; line-height: 1.45; white-space: nowrap;
+}
+.step-chip.done, .step-chip.approved { background: var(--mint-soft); border-color: #9BE8DD; }
+.step-chip.done .s-state, .step-chip.approved .s-state { background: var(--mint); color: #fff; }
+.step-chip.pending { background: var(--amber-soft); border-color: #FFD27A; }
+.step-chip.pending .s-state { background: var(--amber); color: #5A3800; }
+.step-chip.todo { background: #FFF4EF; border-color: #FFBFA9; }
+.step-chip.todo .s-name { color: var(--coral-d); }
+.step-chip.todo .s-state { background: #EF4444; color: #fff; box-shadow: 0 2px 5px rgba(239, 68, 68, 0.3); }
+.step-chip.returned { background: var(--rose-soft); border-color: #FF9FBC; }
+.step-chip.returned .s-state { background: #E11D48; color: #fff; }
 .step-chip.current { box-shadow: 0 0 0 3px rgba(255, 122, 89, 0.35), var(--shadow-sm); }
 
 /* ---------- Buttons & chips ---------- */
@@ -242,6 +271,7 @@ a { color: var(--coral-d); }
 .badge-rose { background: var(--rose-soft); color: #C93A63; }
 .badge-coral { background: var(--coral-soft); color: var(--coral-d); }
 .badge-sky { background: var(--sky-soft); color: #2B6FD6; }
+.badge-red { background: #FEE2E2; color: #DC2626; border: 1px solid #FECACA; }
 
 /* ---------- Banners ---------- */
 .banner {
@@ -258,7 +288,11 @@ a { color: var(--coral-d); }
 
 /* ---------- Mission cards ---------- */
 .mission-card { padding: 0; overflow: hidden; }
-.mission-card.current { border: 2px solid #FFD0BF; }
+.mission-card[data-status="todo"] { border: 2px solid #FFD9CC; }
+.mission-card[data-status="pending"] { border: 2px solid #FFE0A6; background: #FFFDF7; }
+.mission-card[data-status="returned"] { border: 2px solid #FFC6D7; }
+.mission-card[data-status="approved"] { border: 1.5px solid #B9F0E8; background: #FCFFFE; }
+.mission-card.current { border: 2px solid #FFC2AC; box-shadow: 0 0 0 3px rgba(255, 122, 89, 0.16), var(--shadow); }
 .mission-head {
   width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px 14px;
   text-align: left;
@@ -505,9 +539,24 @@ details.help ol { margin: 6px 0 0; padding-left: 20px; display: flex; flex-direc
   min-height: 54px; border-radius: 16px; color: var(--muted); font-weight: 800; font-size: 11.5px;
   transition: background 0.15s ease, color 0.15s ease;
 }
+.nav-item { position: relative; }
+.nav-ico-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 24px; }
 .nav-ico { font-size: 21px; line-height: 1.1; }
+.nav-lbl { line-height: 1.2; }
 .nav-item.active { color: var(--coral-d); background: var(--coral-soft); }
-.nav-item .nav-dot { position: absolute; margin-left: 26px; margin-top: -24px; width: 8px; height: 8px; border-radius: 50%; background: var(--rose); }
+.nav-badge {
+  position: absolute; top: -8px; right: -9px;
+  min-width: 20px; height: 20px; padding: 0 5px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 999px;
+  background: #EF4444; color: #fff;
+  font-size: 11.5px; font-weight: 900; line-height: 1; letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(225, 29, 72, 0.4);
+  pointer-events: none;
+}
+.nav-badge.is-warn { background: #E11D48; }
 
 /* ---------- Modal ---------- */
 .modal-backdrop {

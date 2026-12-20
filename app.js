@@ -312,6 +312,27 @@
     return { nextId: nextId, doneCount: approved, pendingCount: pending, totalCount: total, allApproved: allApproved, hasTodo: !!nextId };
   };
 
+  Core.todayProgress = function (s, dk) {
+    var ids = Core.activeMissionIds(s);
+    var total = ids.length, approved = 0, pending = 0, remaining = 0;
+    for (var i = 0; i < ids.length; i++) {
+      var st = Core.getMissionState(s, dk, ids[i]).status || 'todo';
+      if (st === 'approved') approved++;
+      else if (st === 'pending') pending++;
+      else remaining++;
+    }
+    return { total: total, approved: approved, pending: pending, remaining: remaining };
+  };
+
+  Core.parentPendingCount = function (s) {
+    var reqs = (s && s.requests) || [];
+    var pendingReq = 0;
+    for (var i = 0; i < reqs.length; i++) {
+      if (reqs[i] && reqs[i].status === 'pending') pendingReq++;
+    }
+    return Core.listPendingMissions(s).length + pendingReq;
+  };
+
   Core.dayHasApproved = function (s, dk) {
     var d = s.days && s.days[dk];
     if (!d || !d.missions) return false;
@@ -1335,6 +1356,7 @@
         S = Core.normalizeState(remoteState);
         S.settings.syncUrl = localUrl;
         saveLocal();
+        updateBadges();
         UI.syncing = false;
         syncMeta.status = 'connected';
         syncMeta.lastSyncAt = new Date().toISOString();
@@ -1499,11 +1521,41 @@
   // ============================================================
   // 3. Render — header / nav / views
   // ============================================================
+  // ---------- PWA badge helpers (title + App Badging API) ----------
+  function updateAppBadge(remainingCount, parentPendingCount) {
+    // remainingCount: 오늘 아직 안 끝낸 미션 수 → 지원 기기(안드로이드/PC 크롬 등) 앱 아이콘 배지에 표시
+    // parentPendingCount: 부모님 승인 대기 수(참고용) — 앱 배지는 간단하게 아민이의 남은 미션 수만 쓴다
+    void parentPendingCount;
+    try {
+      if (typeof navigator === 'undefined') return;
+      var n = Math.max(0, Math.floor(Number(remainingCount) || 0));
+      if (n > 0) {
+        if (typeof navigator.setAppBadge === 'function') {
+          var p = navigator.setAppBadge(n);
+          if (p && typeof p.catch === 'function') p.catch(function () {});
+        }
+      } else if (typeof navigator.clearAppBadge === 'function') {
+        var c = navigator.clearAppBadge();
+        if (c && typeof c.catch === 'function') c.catch(function () {});
+      }
+    } catch (e) {}
+  }
+  function updateBadges() {
+    if (!S) return;
+    try {
+      var prog = Core.todayProgress(S, todayKey());
+      var parentPending = Core.parentPendingCount(S);
+      document.title = prog.remaining > 0 ? '(' + prog.remaining + ') 마이첵' : '마이첵';
+      updateAppBadge(prog.remaining, parentPending);
+    } catch (e) {}
+  }
+
   function render() {
     if (!S) return;
     renderHeader();
     renderView();
     renderNav();
+    updateBadges();
   }
 
   function renderHeader() {
@@ -1526,7 +1578,10 @@
   function renderNav() {
     var nav = $('bottom-nav');
     if (!nav) return;
-    var pendingTotal = Core.listPendingMissions(S).length + (S.requests || []).filter(function (r) { return r.status === 'pending'; }).length;
+    var prog = Core.todayProgress(S, todayKey());
+    var remaining = prog.remaining;
+    var parentPending = Core.parentPendingCount(S);
+    var needRecovery = !!latestUnrecoveredCaution();
     var tabs = [
       { id: 'today', ico: '🏠', label: '오늘' },
       { id: 'vocab', ico: '📚', label: '영단어' },
@@ -1538,8 +1593,21 @@
     for (var i = 0; i < tabs.length; i++) {
       var t = tabs[i];
       var active = cur === t.id;
-      var dot = (t.id === 'parent' && pendingTotal > 0) ? '<span class="nav-dot"></span>' : '';
-      html += '<button class="nav-item ' + (active ? 'active' : '') + '" data-action="switch-tab" data-tab="' + t.id + '" aria-label="' + t.label + '"><span class="nav-ico">' + t.ico + '</span>' + dot + '<span class="nav-lbl">' + t.label + '</span></button>';
+      var badge = '';
+      var aria = t.label;
+      if (t.id === 'today') {
+        if (remaining > 0) {
+          badge = '<span class="nav-badge" data-badge="today" aria-hidden="true">' + remaining + '</span>';
+          aria = '오늘 — 남은 할 일 ' + remaining + '개';
+        } else if (needRecovery) {
+          badge = '<span class="nav-badge is-warn" data-badge="today" aria-hidden="true">!</span>';
+          aria = '오늘 — 회복 미션 필요';
+        }
+      } else if (t.id === 'parent' && parentPending > 0) {
+        badge = '<span class="nav-badge" data-badge="parent" aria-hidden="true">' + parentPending + '</span>';
+        aria = '부모님 — 승인 대기 ' + parentPending + '건';
+      }
+      html += '<button class="nav-item ' + (active ? 'active' : '') + '" data-action="switch-tab" data-tab="' + t.id + '" aria-label="' + aria + '"><span class="nav-ico-wrap"><span class="nav-ico">' + t.ico + '</span>' + badge + '</span><span class="nav-lbl">' + t.label + '</span></button>';
     }
     html += '</div>';
     nav.innerHTML = html;
@@ -1576,7 +1644,7 @@
     if (status === 'approved') return '<span class="badge badge-green">✅ 완료</span>';
     if (status === 'pending') return '<span class="badge badge-amber">⏳ 승인 대기</span>';
     if (status === 'returned') return '<span class="badge badge-rose">↩️ 다시 도전</span>';
-    return '<span class="badge badge-gray">아직</span>';
+    return '<span class="badge badge-red">● 남음</span>';
   }
   function missionStatus(dk, id) {
     var m = Core.getMissionState(S, dk, id);
@@ -1664,6 +1732,32 @@
     return '<div class="banner banner-caution" style="flex-direction:column;align-items:stretch;gap:4px"><div class="row"><span class="b-ico">⚠️</span><div class="banner-body"><div class="banner-title">주의 카드' + (card.points ? ' (' + card.points + 'P)' : '') + '</div><div class="banner-sub">' + esc(card.text || '약속을 다시 확인해요!') + ' — 5분 회복 미션으로 바로 되돌릴 수 있어요!</div></div></div>' + body + '</div>';
   }
 
+  function heroProgressHTML(hero, mode) {
+    var total = hero.totalCount || 1;
+    var approved = hero.doneCount || 0;
+    var pending = hero.pendingCount || 0;
+    var remaining = Math.max(0, total - approved - pending);
+    var donePct = (approved * 100 / total).toFixed(2);
+    var waitPct = (pending * 100 / total).toFixed(2);
+    var badgeCls = 'hero-remain', badgeTxt;
+    if (remaining > 0) {
+      badgeTxt = '오늘 남은 할 일 <b>' + remaining + '개</b>';
+    } else if (pending > 0) {
+      badgeCls = 'hero-remain is-wait';
+      badgeTxt = '모두 제출! 승인 대기 <b>' + pending + '개</b>';
+    } else {
+      badgeCls = 'hero-remain is-done';
+      badgeTxt = '오늘 할 일 다 끝남!';
+    }
+    var progTxt = mode === 'wait' ? (approved + '/' + total + ' 승인') : (approved + '/' + total + ' 완료');
+    return '<div class="hero-progress-block">' +
+      '<div class="hero-progress-head"><span class="' + badgeCls + '">' + badgeTxt + '</span><span class="hero-progress-txt">' + progTxt + '</span></div>' +
+      '<div class="hero-progress-track" role="progressbar" aria-label="오늘 미션 진행" aria-valuemin="0" aria-valuemax="' + total + '" aria-valuenow="' + (approved + pending) + '">' +
+      '<div class="hero-progress-fill" style="width:' + donePct + '%"></div>' +
+      '<div class="hero-progress-wait" style="width:' + waitPct + '%"></div>' +
+      '</div></div>';
+  }
+
   function heroHTML(hero, dk) {
     var total = hero.totalCount || 1;
     var ids = Core.activeMissionIds(S);
@@ -1688,20 +1782,23 @@
         }
         return '<div class="hero"><div class="hero-top"><span class="hero-label">지금 할 미션 1개 · ' + idx + '/' + total + '</span><span class="hero-pts">+' + meta.points + 'P</span></div>' +
           '<div class="hero-main"><div class="hero-emoji">' + meta.emoji + '</div><div><div class="hero-title">' + esc(meta.title) + '</div><div class="hero-desc">' + esc(desc) + '</div></div></div>' +
+          heroProgressHTML(hero, 'todo') +
           '<button class="hero-cta" data-action="hero-cta" data-target="' + esc(hero.nextId) + '">' + heroCtaLabel(hero.nextId) + ' →</button>' +
-          '<div class="hero-foot"><div class="hero-dots">' + dots + '</div><span class="hero-progress-txt">' + hero.doneCount + '/' + total + ' 완료</span></div></div>';
+          '<div class="hero-foot"><div class="hero-dots">' + dots + '</div></div></div>';
       }
     }
     if (hero.pendingCount > 0) {
       return '<div class="hero"><div class="hero-top"><span class="hero-label">오늘 미션 제출 완료!</span><span class="hero-pts">⏳ ' + hero.pendingCount + '건</span></div>' +
         '<div class="hero-allgood">부모님 승인을 기다리는 중이에요 🙌</div><div class="hero-sub">승인되면 점수가 쏙 들어와요! 승인되기 전에도 보상함을 구경할 수 있어요.</div>' +
+        heroProgressHTML(hero, 'wait') +
         '<button class="hero-cta" data-action="hero-cta" data-target="rewards">보상함 구경하기 🎁</button>' +
-        '<div class="hero-foot"><div class="hero-dots">' + dots + '</div><span class="hero-progress-txt">' + hero.doneCount + '/' + total + ' 승인</span></div></div>';
+        '<div class="hero-foot"><div class="hero-dots">' + dots + '</div></div></div>';
     }
     return '<div class="hero"><div class="hero-top"><span class="hero-label">오늘의 미션</span><span class="hero-pts">' + hero.doneCount + '/' + total + '</span></div>' +
       '<div class="hero-allgood">🎉 오늘 미션 완벽 완료!</div><div class="hero-sub">스스로 해냈어요, 정말 멋져요! 내일 또 만나요 👏</div>' +
+      heroProgressHTML(hero, 'done') +
       '<button class="hero-cta" data-action="hero-cta" data-target="rewards">보상함 보러 가기 🎁</button>' +
-      '<div class="hero-foot"><div class="hero-dots">' + dots + '</div><span class="hero-progress-txt">' + hero.doneCount + '/' + total + ' 완료</span></div></div>';
+      '<div class="hero-foot"><div class="hero-dots">' + dots + '</div></div></div>';
   }
 
   function stepsHTML(dk, hero) {
@@ -1779,7 +1876,7 @@
     var st = m.status || 'todo';
     var isOpen = UI.openMission === id && id !== 'vocab';
     var extra = id.indexOf('x_') === 0;
-    var html = '<div class="mission-card card ' + (isOpen ? 'open ' : '') + (isCurrent ? 'current' : '') + '" id="mc-' + esc(id) + '" data-mid="' + esc(id) + '">' +
+    var html = '<div class="mission-card card ' + (isOpen ? 'open ' : '') + (isCurrent ? 'current' : '') + '" id="mc-' + esc(id) + '" data-mid="' + esc(id) + '" data-status="' + esc(st) + '">' +
       '<button class="mission-head" data-action="mission-open" data-id="' + esc(id) + '">' +
       '<div class="mission-emoji">' + (meta.emoji || '⭐') + '</div>' +
       '<div class="mission-info"><div class="mission-title">' + esc(meta.title) + '</div><div class="mission-desc">' + esc(extra ? (meta.desc || '보너스 미션') : meta.desc) + '</div></div>' +
