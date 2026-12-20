@@ -1168,8 +1168,8 @@
   }
 
   // ---------- modal ----------
-  function openModal(html) {
-    $('modal-root').innerHTML = '<div class="modal-backdrop" data-action="modal-backdrop"><div class="modal" role="dialog" aria-modal="true">' + html + '</div></div>';
+  function openModal(html, cls) {
+    $('modal-root').innerHTML = '<div class="modal-backdrop" data-action="modal-backdrop"><div class="modal' + (cls ? ' ' + cls : '') + '" role="dialog" aria-modal="true">' + html + '</div></div>';
   }
   function closeModal() { $('modal-root').innerHTML = ''; }
   function resolveConfirm(val) {
@@ -1572,6 +1572,7 @@
       '<span class="pill pill-streak" title="연속 달성">🔥 ' + streak + '일</span>' +
       '<span class="pill pill-points" title="내 포인트">⭐ ' + bal + 'P</span>' +
       '<button class="icon-btn" data-action="install-open" aria-label="홈 화면에 추가">📲</button>' +
+      '<button class="icon-btn guide-btn" data-action="open-guide" aria-label="사용법 보기" title="사용법">?</button>' +
       '</div></div>';
   }
 
@@ -2534,6 +2535,90 @@
   }
 
   // ---------- modals ----------
+  function openGuideModal() {
+    openModal(
+      '<div class="guide-top">' +
+        '<div class="guide-head">' +
+          '<div class="guide-head-text"><div class="guide-title">📖 마이첵 사용법</div><div class="guide-sub">아이용 · 엄마·아빠용 · 앱 설치까지 한 장에!</div></div>' +
+          '<button class="guide-x" data-action="close-guide" aria-label="닫기">✕</button>' +
+        '</div>' +
+        '<div class="guide-jumps">' +
+          '<button class="guide-jump" data-action="guide-jump" data-target="guide-kid">👧 아이용</button>' +
+          '<button class="guide-jump" data-action="guide-jump" data-target="guide-parent">👩 엄마·아빠용</button>' +
+          '<button class="guide-jump" data-action="guide-jump" data-target="guide-install">📲 앱 설치</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="guide-body">' +
+        '<section class="guide-sec guide-sec-kid" id="guide-kid">' +
+          '<div class="guide-sec-head"><span class="guide-sec-emoji">👧</span><div><div class="guide-sec-title">아이용 (아민이)</div><div class="guide-sec-sub">오늘 미션 3개 → 포인트 모아 보상 교환!</div></div></div>' +
+          '<div class="guide-step">' +
+            '<div class="guide-step-head"><span class="guide-num">1</span><div class="guide-step-title">오늘 화면 — 빨간 숫자 <span class="g-badge">3</span>부터!</div></div>' +
+            '<ul class="guide-list">' +
+              '<li>빨간 숫자는 <b>오늘 남은 할 일</b> 개수예요. <b>오늘 남은 할 일 3개</b>를 보며 미션을 <b>1개씩</b> 해요!</li>' +
+              '<li>언제 시작할지 고르면 그때 소리·알림으로 알려줘요. <b>알람 파일(.ics)</b>로 폰 캘린더에 저장도 돼요!</li>' +
+              '<li>미션을 다 내면 <b>빨간 숫자가 사라져요</b>. 부모님 승인을 기다려요 ⏳</li>' +
+            '</ul>' +
+            '<figure class="guide-fig"><img src="guide/kid-today.jpg" alt="아이용 오늘 화면 — 빨간 숫자 3, 오늘 남은 할 일 3개, 미션 3개 남음"></figure>' +
+          '</div>' +
+          '<div class="guide-step">' +
+            '<div class="guide-step-head"><span class="guide-num">2</span><div class="guide-step-title">영단어 공부 → 암기 테스트</div></div>' +
+            '<ul class="guide-list">' +
+              '<li>단어 세트를 고르고 <b>📖 카드로 공부</b> → 카드를 눌러 뜻을 뒤집어요.</li>' +
+              '<li><b>📷 단어장 찍기</b>로 종이 단어장을 사진으로 남기고, <b>⚡ 암기 테스트</b>로 바로 확인!</li>' +
+              '<li>암기 테스트 <b>70점 통과하면 자동 제출</b>, <b>100점 만점이면 보너스 +10P</b>!</li>' +
+            '</ul>' +
+            '<figure class="guide-fig"><img src="guide/kid-vocab.jpg" alt="아이용 영단어 화면 — 단어 세트, 단어장 찍기, 카드로 공부, 암기 테스트"></figure>' +
+          '</div>' +
+          '<div class="guide-step">' +
+            '<div class="guide-step-head"><span class="guide-num">3</span><div class="guide-step-title">방정리 3개 체크 &amp; 폰 제시간 내려놓기</div></div>' +
+            '<ul class="guide-list">' +
+              '<li><b>🧹 방정리</b>: 침대 위 옷 · 바닥 쓰레기 · 책상 위 <b>3개만 체크</b>하고 완료 제출!</li>' +
+              '<li><b>📵 폰 내려놓기</b>: 정한 시간(예: 30분)만큼 타이머를 켜고, 끝나면 <b>정직 체크인</b>!</li>' +
+            '</ul>' +
+          '</div>' +
+          '<div class="guide-step">' +
+            '<div class="guide-step-head"><span class="guide-num">4</span><div class="guide-step-title">보상 교환 &amp; 회복 미션</div></div>' +
+            '<ul class="guide-list">' +
+              '<li>모은 포인트로 <b>크리스마스 선물 · 원하는 것 직접 쓰기 · 자유시간 1시간</b> 교환 신청!</li>' +
+              '<li>부모님 승인이 끝나면 포인트가 차감되고 <b>이용권</b>이 생겨요 🎟️</li>' +
+              '<li><b>주의 카드</b>를 받았다면 <b>5분 회복 미션</b>으로 <b>+5P</b> 바로 복구!</li>' +
+            '</ul>' +
+            '<figure class="guide-fig"><img src="guide/kid-rewards.jpg" alt="아이용 보상 화면 — 내 포인트, 크리스마스 선물 D-5, 원하는 것 직접 쓰기, 자유시간 1시간"></figure>' +
+          '</div>' +
+        '</section>' +
+        '<section class="guide-sec guide-sec-parent" id="guide-parent">' +
+          '<div class="guide-sec-head"><span class="guide-sec-emoji">👩</span><div><div class="guide-sec-title">엄마·아빠용</div><div class="guide-sec-sub">승인하고 상찬 보너스 · 주의 카드 보내기</div></div></div>' +
+          '<div class="guide-step">' +
+            '<div class="guide-step-head"><span class="guide-num">1</span><div class="guide-step-title">부모님 탭 → PIN → 승인 / 돌려보내기</div></div>' +
+            '<ul class="guide-list">' +
+              '<li>오른쪽 끝 <b>부모님</b> 탭 → <b>4자리 PIN</b> 입력 (초기 PIN은 <b>0330</b>, 아이에게 주기 전에 설정에서 꼭 바꿔 주세요!)</li>' +
+              '<li>빨간 숫자 = 승인 대기 건수. 확인하고 <b>승인</b> 또는 <b>돌려보내기</b>!</li>' +
+            '</ul>' +
+            '<figure class="guide-fig"><img src="guide/parent-inbox.jpg" alt="부모님 화면 — 오늘 현황, 승인 대기 2건, 승인 · 돌려보내기 버튼"></figure>' +
+          '</div>' +
+          '<div class="guide-step">' +
+            '<div class="guide-step-head"><span class="guide-num">2</span><div class="guide-step-title">상찬 보너스 · 주의 카드 &amp; 설정</div></div>' +
+            '<ul class="guide-list">' +
+              '<li><b>상찬 보너스(+10P)</b> / <b>주의 카드(-5P)</b> 주기 — 포인트는 직접 바꿀 수 있어요.</li>' +
+              '<li><b>보상 목표 · 미션 점수 · 단어 세트 · PIN</b>은 설정에서 관리!</li>' +
+              '<li><b>구글 시트 동기화</b>를 연결하면 아이 폰 ↔ 부모님 PC가 실시간으로 같아져요.</li>' +
+            '</ul>' +
+            '<figure class="guide-fig"><img src="guide/parent-cards.jpg" alt="부모님 화면 — 상찬 보너스와 주의 카드 버튼, 보상·점수 설정"></figure>' +
+          '</div>' +
+        '</section>' +
+        '<section class="guide-sec guide-sec-install" id="guide-install">' +
+          '<div class="guide-sec-head"><span class="guide-sec-emoji">📲</span><div><div class="guide-sec-title">홈 화면에 추가하기</div><div class="guide-sec-sub">진짜 앱처럼 홈 화면 아이콘으로 열기</div></div></div>' +
+          '<div class="guide-install-row"><span class="guide-install-ico">🍎</span><div><div class="guide-install-title">아이폰 (Safari)</div><div class="guide-install-desc">화면 아래 <b>공유(□↑)</b> → <b>홈 화면에 추가</b> → <b>추가</b></div></div></div>' +
+          '<div class="guide-install-row"><span class="guide-install-ico">🤖</span><div><div class="guide-install-title">안드로이드 (Chrome)</div><div class="guide-install-desc">오른쪽 위 <b>⋮</b> → <b>홈 화면에 추가</b> → <b>설치</b></div></div></div>' +
+          '<div class="guide-install-row"><span class="guide-install-ico">💻</span><div><div class="guide-install-title">PC (Chrome · Edge)</div><div class="guide-install-desc">주소창 오른쪽 <b>설치 아이콘</b>을 누르면 앱처럼 설치돼요</div></div></div>' +
+          '<div class="guide-note">🔒 링크는 하나 <b>vovo0330.github.io/mycheck</b> — <b>부모님</b> 탭만 4자리 PIN으로 잠겨 있어요. <b>사용료 · 피클 토큰 0원!</b></div>' +
+        '</section>' +
+      '</div>' +
+      '<div class="guide-foot"><button class="btn btn-primary btn-block" data-action="close-guide">닫기</button></div>',
+      'modal-guide'
+    );
+  }
+
   function openInstallModal() {
     openModal('<div class="modal-title">📲 홈 화면에 앱처럼 추가하기</div>' +
       '<div class="card card-soft-coral" style="box-shadow:none"><div style="font-weight:900;font-size:15px">🍎 아이폰 (Safari)</div><ol style="margin:6px 0 0;padding-left:20px;font-size:14px;font-weight:700;display:flex;flex-direction:column;gap:4px"><li>Safari에서 이 페이지를 열어요</li><li>화면 아래 <b>공유 버튼(□↑)</b>을 눌러요</li><li><b>홈 화면에 추가</b>를 누르고 <b>추가</b>!</li><li>홈 화면의 <b>마이첵</b> 아이콘으로 열면 진짜 앱처럼 돼요!</li></ol></div>' +
@@ -2712,6 +2797,22 @@
         Core.touch(S, Date.now());
         commit();
         break;
+
+      case 'open-guide': openGuideModal(); break;
+      case 'close-guide': closeModal(); break;
+      case 'guide-jump': {
+        var gModal = document.querySelector('#modal-root .modal-guide');
+        var gSec = ds.target ? document.getElementById(ds.target) : null;
+        if (gModal && gSec) {
+          var gScroll = gModal.querySelector('.guide-body') || gModal;
+          var gY = gSec.getBoundingClientRect().top - gScroll.getBoundingClientRect().top + gScroll.scrollTop - 10;
+          try { gScroll.scrollTo({ top: Math.max(0, gY), behavior: 'smooth' }); }
+          catch (e) { gScroll.scrollTop = Math.max(0, gY); }
+          var gPills = gModal.querySelectorAll('.guide-jump');
+          for (var gp = 0; gp < gPills.length; gp++) gPills[gp].classList.toggle('active', gPills[gp] === el);
+        }
+        break;
+      }
 
       case 'hero-cta': {
         var target = ds.target;

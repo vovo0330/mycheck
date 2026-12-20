@@ -1,5 +1,5 @@
 /* 마이첵 (mycheck) — Service Worker (app-shell cache-first, sync API network-first) */
-var CACHE_VERSION = 'mycheck-v2';
+var CACHE_VERSION = 'mycheck-v3';
 var APP_SHELL = [
   './',
   './index.html',
@@ -8,7 +8,12 @@ var APP_SHELL = [
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './icons/apple-touch-icon.png'
+  './icons/apple-touch-icon.png',
+  './guide/kid-today.jpg',
+  './guide/kid-vocab.jpg',
+  './guide/kid-rewards.jpg',
+  './guide/parent-inbox.jpg',
+  './guide/parent-cards.jpg'
 ];
 
 self.addEventListener('install', function (event) {
