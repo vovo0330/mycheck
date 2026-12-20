@@ -1,5 +1,5 @@
-/* 아민이 하루 미션 — Service Worker (app-shell cache-first, sync API network-first) */
-var CACHE_VERSION = 'amin-study-v3';
+/* 마이첵 (mycheck) — Service Worker (app-shell cache-first, sync API network-first) */
+var CACHE_VERSION = 'mycheck-v1';
 var APP_SHELL = [
   './',
   './index.html',

@@ -1,5 +1,5 @@
 /* ============================================================
-   아민이 하루 미션 — app.js
+   마이첵 (mycheck) — app.js
    Pure logic lives in `Core` (DOM-free, testable via QuickJS).
    UI layer renders vanilla JS views, timers, sync & PWA helpers.
    ============================================================ */
@@ -9,9 +9,9 @@
   // ============================================================
   // 0. Constants & tiny utils
   // ============================================================
-  var STORAGE_KEY = 'amin-study-v1';
-  var PHOTO_KEY = 'amin-study-photo-v1';
-  var META_KEY = 'amin-study-meta-v1';
+  var STORAGE_KEY = 'mycheck-v1';
+  var PHOTO_KEY = 'mycheck-photo-v1';
+  var META_KEY = 'mycheck-meta-v1';
   var CHRISTMAS_DUE = '2026-12-25';
 
   var CORE_MISSIONS = [
@@ -897,16 +897,16 @@
     }
     var end = new Date(start.getTime() + duration * 60000);
     var stamp = fmtUtc(new Date(ts(opts.now)));
-    var title = opts.title || '아민이 미션 시작!';
+    var title = opts.title || '마이첵 미션 시작!';
     var desc = opts.description || '지금 할 미션 1개를 시작해요!';
     var lines = [
       'BEGIN:VCALENDAR',
       'VERSION:2.0',
-      'PRODID:-//amin-study//Amin Daily Mission//KO',
+      'PRODID:-//mycheck//MyCheck//KO',
       'CALSCALE:GREGORIAN',
       'METHOD:PUBLISH',
       'BEGIN:VEVENT',
-      'UID:' + escIcs(opts.uid || ('amin-' + fmtLocal(start) + '@amin-study')),
+      'UID:' + escIcs(opts.uid || ('mycheck-' + fmtLocal(start) + '@mycheck')),
       'DTSTAMP:' + stamp,
       'DTSTART:' + fmtLocal(start),
       'DTEND:' + fmtLocal(end),
@@ -1128,7 +1128,7 @@
       Notification.requestPermission().then(function (p) {
         if (p === 'granted') {
           toast('알림 허용 완료! 🔔');
-          try { new Notification('아민이 하루 미션 🔔', { body: '알림이 잘 와요! 화이팅!' }); } catch (e) {}
+          try { new Notification('마이첵 🔔', { body: '알림이 잘 와요! 화이팅!' }); } catch (e) {}
         } else {
           toast('알림이 허용되지 않았어요. 알람 파일(.ics)을 써 보세요!');
         }
@@ -1515,7 +1515,7 @@
     var d = new Date();
     var dateStr = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + '일월화수목금토'.charAt(d.getDay()) + ')';
     sp.innerHTML = '<div class="hdr">' +
-      '<div class="hdr-brand"><div class="logo">🌟</div><div class="brand-text"><div class="brand-title">아민이 하루 미션</div><div class="brand-date">' + dateStr + '</div></div></div>' +
+      '<div class="hdr-brand"><div class="logo">🌟</div><div class="brand-text"><div class="brand-title">마이첵</div><div class="brand-date">' + dateStr + '</div></div></div>' +
       '<div class="hdr-pills">' +
       '<span class="pill pill-streak" title="연속 달성">🔥 ' + streak + '일</span>' +
       '<span class="pill pill-points" title="내 포인트">⭐ ' + bal + 'P</span>' +
@@ -2439,8 +2439,8 @@
   // ---------- modals ----------
   function openInstallModal() {
     openModal('<div class="modal-title">📲 홈 화면에 앱처럼 추가하기</div>' +
-      '<div class="card card-soft-coral" style="box-shadow:none"><div style="font-weight:900;font-size:15px">🍎 아이폰 (Safari)</div><ol style="margin:6px 0 0;padding-left:20px;font-size:14px;font-weight:700;display:flex;flex-direction:column;gap:4px"><li>Safari에서 이 페이지를 열어요</li><li>화면 아래 <b>공유 버튼(□↑)</b>을 눌러요</li><li><b>홈 화면에 추가</b>를 누르고 <b>추가</b>!</li><li>홈 화면의 <b>아민미션</b> 아이콘으로 열면 진짜 앱처럼 돼요!</li></ol></div>' +
-      '<div class="card card-soft-mint" style="box-shadow:none"><div style="font-weight:900;font-size:15px">🤖 안드로이드 (Chrome)</div><ol style="margin:6px 0 0;padding-left:20px;font-size:14px;font-weight:700;display:flex;flex-direction:column;gap:4px"><li>Chrome에서 이 페이지를 열어요</li><li>오른쪽 위 <b>⋮ 메뉴</b>를 눌러요</li><li><b>홈 화면에 추가</b> → <b>설치</b>!</li><li>앱 서랍에 생긴 <b>아민미션</b>으로 열면 끝!</li></ol></div>' +
+      '<div class="card card-soft-coral" style="box-shadow:none"><div style="font-weight:900;font-size:15px">🍎 아이폰 (Safari)</div><ol style="margin:6px 0 0;padding-left:20px;font-size:14px;font-weight:700;display:flex;flex-direction:column;gap:4px"><li>Safari에서 이 페이지를 열어요</li><li>화면 아래 <b>공유 버튼(□↑)</b>을 눌러요</li><li><b>홈 화면에 추가</b>를 누르고 <b>추가</b>!</li><li>홈 화면의 <b>마이첵</b> 아이콘으로 열면 진짜 앱처럼 돼요!</li></ol></div>' +
+      '<div class="card card-soft-mint" style="box-shadow:none"><div style="font-weight:900;font-size:15px">🤖 안드로이드 (Chrome)</div><ol style="margin:6px 0 0;padding-left:20px;font-size:14px;font-weight:700;display:flex;flex-direction:column;gap:4px"><li>Chrome에서 이 페이지를 열어요</li><li>오른쪽 위 <b>⋮ 메뉴</b>를 눌러요</li><li><b>홈 화면에 추가</b> → <b>설치</b>!</li><li>앱 서랍에 생긴 <b>마이첵</b>으로 열면 끝!</li></ol></div>' +
       '<div class="card card-soft-amber" style="box-shadow:none"><div style="font-weight:900;font-size:15px">💻 PC (Chrome · Edge)</div><div class="small" style="font-weight:700;margin-top:4px">주소창 오른쪽 <b>설치 아이콘(⊕ 또는 컴퓨터 모양)</b>을 누르면 앱처럼 설치돼요!</div></div>' +
       '<div class="small muted">💡 홈 화면 앱으로 열면 알림 권한도 받을 수 있어요. (아이폰은 iOS 16.4 이상)</div>' +
       '<div class="modal-actions"><button class="btn btn-primary" data-action="modal-close">알겠어요!</button></div>');
@@ -2561,8 +2561,8 @@
       var meta = Core.getMissionMeta(S, hero.nextId);
       if (meta) desc = '오늘의 미션: ' + meta.title;
     }
-    var ics = Core.makeIcs({ title: '아민이 미션 시작! 📚', description: desc, startDate: startDate, startTime: time, durationMin: 15, reminderMin: 5, now: Date.now() });
-    downloadBlob(new Blob([ics], { type: 'text/calendar;charset=utf-8' }), 'amin-mission-alarm-' + startDate + '.ics');
+    var ics = Core.makeIcs({ title: '마이첵 미션 시작! 📚', description: desc, startDate: startDate, startTime: time, durationMin: 15, reminderMin: 5, now: Date.now() });
+    downloadBlob(new Blob([ics], { type: 'text/calendar;charset=utf-8' }), 'mycheck-alarm-' + startDate + '.ics');
     toast('알람 파일을 받았어요! 파일을 눌러 캘린더에 추가하면 그때 알람이 울려요 📅');
   }
 
@@ -2990,7 +2990,7 @@
         }).catch(function () { openBackupTextModal(); });
         break;
       case 'backup-export':
-        downloadBlob(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' }), 'amin-mission-backup-' + dk.replace(/-/g, '') + '.json');
+        downloadBlob(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' }), 'mycheck-backup-' + dk.replace(/-/g, '') + '.json');
         toast('백업 파일을 내려받았어요!');
         break;
       case 'backup-import': openImportModal(); break;

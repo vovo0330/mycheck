@@ -1,6 +1,6 @@
 /**
  * ============================================================
- *  「아민이 하루 미션」 — Google Sheets Apps Script 동기화 서버 (Code.gs)
+ *  「마이첵 (mycheck)」 — Google Sheets Apps Script 동기화 서버 (Code.gs)
  * ============================================================
  *  사용법 (3분):
  *    1. 구글 시트를 새로 만들고  확장 프로그램 → Apps Script
@@ -47,7 +47,7 @@ function doGet(e) {
   try {
     var action = params.action || 'get';
     if (action === 'ping') {
-      return respond_({ ok: true, service: 'amin-study-sync', time: new Date().toISOString() }, callback);
+      return respond_({ ok: true, service: 'mycheck-sync', time: new Date().toISOString() }, callback);
     }
     var saved = readState_();
     if (!saved) {
