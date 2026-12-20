@@ -841,9 +841,9 @@
     return { ok: true };
   };
   Core.checkPin = function (s, pin) { return String(pin) === String(s.settings.parentPin); };
-  Core.setSyncUrl = function (s, url, now) {
+  Core.setSyncUrl = function (s, url) {
+    // 기기별 설정이라 rev/updatedAt 을 올리지 않는다 (새 기기 연결 시 기존 시트 기록을 덮어쓰지 않도록)
     s.settings.syncUrl = String(url || '').trim();
-    touchFn(s, now);
     return { ok: true };
   };
 
@@ -1329,7 +1329,8 @@
       if (!remote || remote.ok === false) throw new Error(remote && remote.error ? String(remote.error) : 'bad_response');
       var remoteState = remote.state;
       var remoteUpdated = (remoteState && remoteState.updatedAt) || remote.updatedAt || '';
-      if (remoteState && typeof remoteState === 'object' && remoteUpdated > S.updatedAt) {
+      var localUntouched = (S.rev || 0) === 0;
+      if (remoteState && typeof remoteState === 'object' && (remoteUpdated > S.updatedAt || localUntouched)) {
         var localUrl = S.settings.syncUrl;
         S = Core.normalizeState(remoteState);
         S.settings.syncUrl = localUrl;
@@ -1552,10 +1553,23 @@
       root.innerHTML = UI.quiz.finished ? viewQuizResult(UI.quiz) : viewQuiz();
       return;
     }
-    if (UI.tab === 'vocab') root.innerHTML = viewVocab(dk);
+    if (UI.tab === 'vocab') { root.innerHTML = viewVocab(dk); scrollActiveVocabChip(); return; }
     else if (UI.tab === 'rewards') root.innerHTML = viewRewards(dk);
     else if (UI.tab === 'parent') root.innerHTML = viewParent(dk);
     else root.innerHTML = viewToday(dk);
+  }
+
+  function scrollActiveVocabChip() {
+    setTimeout(function () {
+      try {
+        var ac = document.querySelector('#view-root .set-card .chips-scroll .chip.active');
+        if (ac && ac.parentNode) {
+          var p = ac.parentNode;
+          var left = ac.offsetLeft - p.clientWidth / 2 + ac.clientWidth / 2;
+          p.scrollLeft = Math.max(0, left);
+        }
+      } catch (e) {}
+    }, 30);
   }
 
   function statusBadge(status) {
@@ -2942,7 +2956,7 @@
           toast('Apps Script 웹 앱 URL(https://script.google.com/...)을 붙여넣어 주세요!');
           break;
         }
-        Core.setSyncUrl(S, u, Date.now());
+        Core.setSyncUrl(S, u);
         syncMeta.status = 'local';
         syncMeta.lastError = '';
         saveMeta();
@@ -2955,7 +2969,7 @@
         var u2 = elUrl2 ? String(elUrl2.value || '').trim() : '';
         if (!u2) { toast('먼저 웹 앱 URL을 붙여넣어 주세요!'); break; }
         if (!/^https:\/\/script\.google\.com\//.test(u2)) { toast('Apps Script 웹 앱 URL(https://script.google.com/...)을 붙여넣어 주세요!'); break; }
-        Core.setSyncUrl(S, u2, Date.now());
+        Core.setSyncUrl(S, u2);
         saveLocal();
         testConnection();
         break;
@@ -2964,7 +2978,7 @@
         var elUrl3 = $('sync-url-input');
         if (elUrl3) {
           var u3 = String(elUrl3.value || '').trim();
-          if (u3 && u3 !== S.settings.syncUrl) { Core.setSyncUrl(S, u3, Date.now()); saveLocal(); }
+          if (u3 && u3 !== S.settings.syncUrl) { Core.setSyncUrl(S, u3); saveLocal(); }
         }
         syncNow({ manual: true });
         break;
